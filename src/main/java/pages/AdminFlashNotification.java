@@ -1108,14 +1108,14 @@ public class AdminFlashNotification extends AdminFlashNotificationObjRepo {
 
         // handle access code page
         List<WebElement> accessCodeField = driver.findElements(
-            By.xpath("//input[@id='access_code']"));
+            By.xpath("(//input[@id='gateCode'])[1]"));
         if (!accessCodeField.isEmpty()) {
             System.out.println(PURPLE + "▶ Step: Access code page detected — filling access code..." + RESET);
             accessCodeField.get(0).clear();
             accessCodeField.get(0).sendKeys(
                 FileReaderManager.getInstance().getJsonReader().getValueFromJson("Access"));
             WebElement submitBtn = wait.until(ExpectedConditions.elementToBeClickable(
-                By.xpath("//button[normalize-space()='Submit']")));
+                By.xpath("//button[@type='submit']")));
             submitBtn.click();
             Thread.sleep(2000);
         }

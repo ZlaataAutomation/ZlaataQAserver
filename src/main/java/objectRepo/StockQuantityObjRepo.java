@@ -23,6 +23,11 @@ public abstract class StockQuantityObjRepo extends BasePage {
     }
     
     
+    @FindBy(xpath = "(//input[@id='gateCode'])[1]") 
+   	protected WebElement accessCode;
+
+   	@FindBy(xpath = "//button[@type='submit']")       
+   	protected WebElement submit;
     
     @FindBy(name = "email")
 	protected WebElement adminEmail;

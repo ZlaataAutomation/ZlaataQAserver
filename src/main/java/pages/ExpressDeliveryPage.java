@@ -174,14 +174,9 @@ public final class ExpressDeliveryPage extends ExpressDeliveryObjRepo {
 
 	    System.out.println(CYAN + "========== EXPRESS DELIVERY VALIDATION ==========" + RESET);
 
-	    driver.get(FileReaderManager.getInstance()
-	            .getConfigReader()
-	            .getApplicationUrl());
+	    driver.get(FileReaderManager.getInstance().getConfigReader().getApplicationUrl());
 
-	    type(accessCode,
-	            FileReaderManager.getInstance()
-	                    .getJsonReader()
-	                    .getValueFromJson("Access"));
+	    type(accessCode,FileReaderManager.getInstance().getJsonReader().getValueFromJson("Access"));
 
 	    click(submit);
 	    click(zlaataIndiaShopButton);
@@ -602,6 +597,8 @@ public final class ExpressDeliveryPage extends ExpressDeliveryObjRepo {
 
 	    System.out.println(BLUE + "🔍 Navigating to category..." + RESET);
 
+	    // Wait explicitly for menu element to be visible before hover action
+	    wait.until(ExpectedConditions.visibilityOf(shopMenu));
 	    actions.moveToElement(shopMenu).perform();
 	    actions.moveToElement(randomcategory).click().perform();
 	    Common.waitForElement(2);
@@ -636,8 +633,8 @@ public final class ExpressDeliveryPage extends ExpressDeliveryObjRepo {
 	    expressDeliveryButtonInFilter.click();
 	    Common.waitForElement(2);
 
-	    // Click Apply button
-	    applyButton.click();
+	    // Click Apply button using JS Executor to bypass sticky/debug overlays
+	    js.executeScript("arguments[0].click();", applyButton);
 	    Common.waitForElement(3);
 
 	    System.out.println("✅ Express Delivery option clicked");

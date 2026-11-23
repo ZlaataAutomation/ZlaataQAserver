@@ -202,6 +202,13 @@ public class StockQuantityPage extends StockQuantityObjRepo{
 	    System.out.println(CYAN + line + RESET);
 	    System.out.println(GREEN + "🚀 Starting Order Placement Flow..." + RESET);
 	    System.out.println(CYAN + line + RESET);
+	    
+	    driver.get(FileReaderManager.getInstance().getConfigReader().getApplicationUrl());
+        Thread.sleep(2000);
+        type(accessCode, FileReaderManager.getInstance().getJsonReader().getValueFromJson("Access"));
+        click(submit);
+        Thread.sleep(2000);
+        System.out.println(GREEN + "✅ Step: Successfully navigated to Landing Page UI" + RESET);
 
 	    userLoginApp();
 	    
@@ -714,9 +721,12 @@ public class StockQuantityPage extends StockQuantityObjRepo{
 	    System.out.println("✅ Clicked product");
 	    Common.waitForElement(2);
 	 // ---------------- STEP 3: VERIFY "ONLY FEW LEFT" MESSAGE ----------------
-	    WebElement fewLeftMsg = wait.until(ExpectedConditions.visibilityOfElementLocated(
-	            By.xpath("//div[contains(@class,'prod_hurryUp')]")
+	 // Scroll down to render dynamic components if necessary
+	    WebElement fewLeftMsg = wait.until(ExpectedConditions.presenceOfElementLocated(
+	            By.xpath("//*[contains(@class,'prod_hurryUp')]")
 	    ));
+	    js.executeScript("arguments[0].scrollIntoView({block:'center'});", fewLeftMsg);
+	    wait.until(ExpectedConditions.visibilityOf(fewLeftMsg));
 
 	    String msgText = fewLeftMsg.getText().trim();
 
