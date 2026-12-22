@@ -31,10 +31,10 @@ public abstract class AdminPanelMediaLibraryObjRepo extends BasePage {
    	@FindBy(xpath = "//button[@type='submit']")
    	protected WebElement adminLogin;
    	
-   	@FindBy(xpath = "//input[@id='access_code']") 
+   	@FindBy(xpath = "//input[@id='gateCode']") 
    	protected WebElement accessCode;
 
-   	@FindBy(xpath = "//button[normalize-space()='Submit']")       
+   	@FindBy(xpath = "//button[@type='submit']")       
    	protected WebElement submit;
    	
    	@FindBy(xpath = "(//input[@id='menuSearch'])[1]")

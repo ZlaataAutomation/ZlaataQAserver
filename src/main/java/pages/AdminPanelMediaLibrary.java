@@ -51,20 +51,7 @@
 	        PageFactory.initElements(this.driver, this);
 	    }
 	
-	    // ─── HELPER: Builds a quote-safe XPath contains() expression ─────────────
-//	    private String buildContainsXPath(String element, String text) {
-//	        if (!text.contains("'")) {
-//	            return element + "[contains(normalize-space(),'" + text + "')]";
-//	        }
-//	        String[] parts = text.split("'", -1);
-//	        StringBuilder concat = new StringBuilder("concat(");
-//	        for (int i = 0; i < parts.length; i++) {
-//	            if (i > 0) concat.append(",\"'\",");
-//	            concat.append("'").append(parts[i]).append("'");
-//	        }
-//	        concat.append(")");
-//	        return element + "[contains(normalize-space()," + concat + ")]";
-//	    }
+
 	
 // ─── STEP 1 ───────────────────────────────────────────────────────────────
 	    
@@ -187,7 +174,6 @@
 	
 	    public void searchProductAndCaptureInternalName() {
 
-	        // ANSI Color Escape Codes
 	        final String RESET = "\u001B[0m";
 	        final String GREEN = "\u001B[32m";
 	        final String YELLOW = "\u001B[33m";
@@ -210,17 +196,19 @@
 	            System.out.println(YELLOW + "ℹ️ No access code prompt on admin login" + RESET);
 	        }
 
-	        // ─── DIRECT NAVIGATION ────────────────────────────────────────────────────
+	        // ─── DIRECT NAVIGATION FIX ────────────────────────────────────────────────
 
-	        wait.until(ExpectedConditions.elementToBeClickable(
-	                By.xpath("(//a[normalize-space()=\"Product's\"])[1]")));
-	        ((JavascriptExecutor) driver).executeScript("arguments[0].click();",
-	                driver.findElement(By.xpath("(//a[normalize-space()=\"Product's\"])[1]")));
+	        By parentMenuXpath = By.xpath("(//a[contains(normalize-space(), \"Product's\")] | //a[contains(., \"Product's\")])[1]");
+	        WebElement parentMenu = wait.until(ExpectedConditions.presenceOfElementLocated(parentMenuXpath));
+	        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block: 'center'});", parentMenu);
+	        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", parentMenu);
 	        System.out.println(GREEN + "✅ Clicked Product's menu" + RESET);
 
-	        wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//a[normalize-space()='Products']")));
-	        ((JavascriptExecutor) driver).executeScript("arguments[0].click();",
-	                driver.findElement(By.xpath("//a[normalize-space()='Products']")));
+	        // Wait for animation / dropdown expansion before finding child menu item
+	        By childMenuXpath = By.xpath("//a[normalize-space()='Products']");
+	        WebElement childMenu = wait.until(ExpectedConditions.presenceOfElementLocated(childMenuXpath));
+	        wait.until(ExpectedConditions.visibilityOf(childMenu));
+	        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", childMenu);
 	        System.out.println(GREEN + "✅ Clicked Products submenu" + RESET);
 
 	        wait.until(ExpectedConditions.urlContains("product"));
@@ -299,19 +287,17 @@
 	        // ─── TRIGGER TABLE FILTER / SUBMIT SEARCH ─────────────────────────────────
 
 	        try {
-	            // Look for common filter submit buttons if table doesn't auto-filter
 	            By filterBtnLocator = By.xpath("//button[contains(@class,'btn-filter') or contains(@type,'submit') or contains(.,'Filter') or contains(.,'Search')]");
 	            List<WebElement> filterBtns = driver.findElements(filterBtnLocator);
 	            if (!filterBtns.isEmpty() && filterBtns.get(0).isDisplayed()) {
 	                ((JavascriptExecutor) driver).executeScript("arguments[0].click();", filterBtns.get(0));
 	                System.out.println(GREEN + "✅ Clicked Filter/Search button to apply table filter" + RESET);
 	            } else {
-	                // Send ENTER on the Select2 container/input as fallback
 	                productPageDetailName.sendKeys(Keys.ENTER);
 	            }
 	        } catch (Exception ignored) {}
 
-	        Common.waitForElement(2); // Allow table to refresh
+	        Common.waitForElement(2);
 
 	        // ─── LOCATE PRODUCT ROW & CLICK EDIT ──────────────────────────────────────
 
@@ -320,7 +306,6 @@
 	            cleanNameSnippet = cleanNameSnippet.substring(0, 10);
 	        }
 
-	        // Dynamic row locator targeting the row containing the product name
 	        By rowEditButton = By.xpath(
 	                "//tr[contains(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), '" + cleanNameSnippet + "')]" +
 	                "//a[contains(@class,'btn-edit') or .//i[contains(@class,'la-edit')]]"

@@ -118,7 +118,7 @@ public class AdminFlashNotificationStepDef {
     @When("add scheduled flash notification")
     public void add_scheduled_flash_notification() throws InterruptedException {
         adminFlashNotifications.validateScheduledFlashNotification();
-    }
+        }
 
     @Then("verify notification is NOT visible on UI before toggle")
     public void verify_notification_is_not_visible_on_ui_before_toggle() throws InterruptedException {

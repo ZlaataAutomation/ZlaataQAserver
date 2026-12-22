@@ -25,7 +25,7 @@ public abstract class ExpressDeliveryObjRepo extends BasePage {
     @FindBy(xpath = "//span[@class='landing_page_link_btn'][normalize-space()='SHOP NOW']")
 	   protected WebElement zlaataIndiaShopButton;
     
-    @FindBy(xpath = "(//span[@class='header_nav_link active'])[1]")
+    @FindBy(xpath = "(//span[contains(@class,'header_nav_link')])[1]")
 	protected WebElement shopMenu;
     
     @FindBy(xpath = "//a[normalize-space()='All']")
@@ -36,10 +36,10 @@ public abstract class ExpressDeliveryObjRepo extends BasePage {
 	@FindBy(xpath = "(//a[@href='/zlaata-india/dresses'])[1]")
 	protected WebElement  randomcategory;
 	
-	@FindBy(name = "access_code")
+	@FindBy(id = "gateCode")
 	protected WebElement accessCode;
 	
-	@FindBy(xpath = "//button[text()='Submit']")
+	@FindBy(xpath = "(//button[@type='submit'])[1]")
 	protected WebElement submit;
 	
 	@FindBy(xpath = "//div[@class='prod_delivery_wrap express_delivery']")

@@ -117,10 +117,10 @@ public abstract class AdminFlashNotificationObjRepo extends BasePage{
    	@FindBy(xpath="(//img[@alt='zlaata_logo'])[1]")
    	protected WebElement zlaataIndiaLogo;
    	
-   	@FindBy(xpath = "//input[@id='access_code']") 
+   	@FindBy(xpath = "(//input[@id='gateCode'])[1]") 
    	protected WebElement accessCode;
 
-   	@FindBy(xpath = "//button[normalize-space()='Submit']")       
+   	@FindBy(xpath = "//button[@type='submit']")       
    	protected WebElement submit;
    	
    	@FindBy(xpath = "(//div[@class='custom-control custom-switch'])[1]")
