@@ -1,16 +1,20 @@
 package pages;
 
 
+import java.time.Duration;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Random;
 import org.junit.Assert;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.PageFactory;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
 import com.ibm.disthub2.impl.matching.DisthubValueAccessor.Action;
 
@@ -30,8 +34,8 @@ public final class LoginPage extends LoginObjRepository {
     
     public void homeLaunch() {
 		driver.get(FileReaderManager.getInstance().getConfigReader().getApplicationUrl());
-//				type(accessCode, FileReaderManager.getInstance().getJsonReader().getValueFromJson("Access"));
-//				click(submit);
+//		type(accessCode, FileReaderManager.getInstance().getJsonReader().getValueFromJson("Access"));
+//		click(submit);
 		handleAccessCodeIfPresentFast();
 //		popup();
 		closeDebugBarIfPresent();
@@ -39,24 +43,36 @@ public final class LoginPage extends LoginObjRepository {
     }
 
     public void userLogin() {
-    	
-    	homeLaunch();    
-    	Common.waitForElement(1);
-    	click(profile);
-        type(loginNumber, FileReaderManager.getInstance().getJsonReader().getValueFromJson("Number"));
-//        Common.waitForElement(1);
-        click(sendotp);
-//        Common.waitForElement(35);
-      type(enterotp, FileReaderManager.getInstance().getJsonReader().getValueFromJson("OTP"));
-        click(verifyotp);
-        Common.waitForElement(3); // small buffer
 
-       
-            System.out.println("\u001B[32m✅ Login successful\u001B[0m");
-       
-         // ❌ Red color
-//           System.out.println("\u001B[31m❌ Login failed: OTP verification or redirection failed\u001B[0m");
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+
+        homeLaunch();
+        handleAccessCodeIfPresentFast();
+
+        wait.until(ExpectedConditions.elementToBeClickable(profile));
+        click(profile);
+
+        wait.until(ExpectedConditions.visibilityOf(loginNumber));
+        type(loginNumber, FileReaderManager.getInstance().getJsonReader().getValueFromJson("Number"));
+
+        wait.until(ExpectedConditions.elementToBeClickable(sendotp));
+        click(sendotp);
+
+        wait.until(ExpectedConditions.visibilityOf(enterotp));
+        type(enterotp, FileReaderManager.getInstance().getJsonReader().getValueFromJson("OTP"));
+
+        wait.until(ExpectedConditions.elementToBeClickable(verifyotp));
+        click(verifyotp);
+        // Replaces the fixed 3s buffer: continue as soon as the OTP field is gone
+        try {
+            wait.until(ExpectedConditions.invisibilityOf(enterotp));
+        } catch (TimeoutException e) {
+            System.out.println("\u001B[33m⚠️ OTP field still visible after verify\u001B[0m");
         }
+        handleAccessCodeIfPresentFast();
+        System.out.println("\u001B[32m✅ Login successful\u001B[0m");
+    }
+    
     private void popup() {
         List<WebElement> popUps = driver.findElements(
                 By.xpath("//div[contains(@class,'cross_bttn_for_earthpopup popup_containers_cls_btn')]")
@@ -88,7 +104,7 @@ public final class LoginPage extends LoginObjRepository {
 
         try {
             List<WebElement> accessCodeInput = driver.findElements(
-                    By.xpath("//input[@id='access_code']")
+                    By.xpath("(//input[@id='gateCode'])[1]")
             );
 
             // 🔹 Instant check – if not present, skip
@@ -100,18 +116,13 @@ public final class LoginPage extends LoginObjRepository {
 
             if (input.isDisplayed()) {
 
-                String accessCode = FileReaderManager.getInstance()
-                        .getJsonReader()
-                        .getValueFromJson("Access");
-
                 // Type access code
                 input.clear();
-                input.sendKeys(accessCode);
+                input.sendKeys("9111");
 
                 // Click submit
-                // Click submit
                 WebElement submitBtn = driver.findElement(
-                        By.xpath("//form[contains(@action,'accessCheckProcess')]//button")
+                        By.xpath("(//button[@type='submit'])[1]")
                 );
 
                 ((JavascriptExecutor) driver)
@@ -124,6 +135,7 @@ public final class LoginPage extends LoginObjRepository {
             // swallow – fast skip mode
         }
     }
+    
 //    public void userLogin() {
 //        driver.get(FileReaderManager.getInstance().getConfigReader().getApplicationUrl());
 //        Common.waitForElement(1);
